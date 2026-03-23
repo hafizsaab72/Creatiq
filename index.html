@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creatiq — AI Design Intelligence for Adobe Express</title>
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #07070f;
+      --bg2:       #0d0d1a;
+      --surface:   rgba(255,255,255,.04);
+      --border:    rgba(255,255,255,.08);
+      --purple:    #7c3aed;
+      --violet:    #a855f7;
+      --pink:      #ec4899;
+      --blue:      #3b82f6;
+      --cyan:      #06b6d4;
+      --text:      #f0f0f8;
+      --muted:     #8b8ba8;
+      --radius:    16px;
+      --radius-lg: 24px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── Typography ────────────────────────────────────────────────── */
+    .label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: .75rem; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--violet);
+      padding: 6px 14px; border: 1px solid rgba(168,85,247,.3);
+      border-radius: 100px; background: rgba(124,58,237,.1);
+    }
+    h1 { font-size: clamp(2.6rem,6vw,5rem); font-weight: 800; line-height: 1.05; letter-spacing: -.03em; }
+    h2 { font-size: clamp(2rem,4vw,3.2rem); font-weight: 700; line-height: 1.1; letter-spacing: -.025em; }
+    h3 { font-size: 1.25rem; font-weight: 600; }
+    p  { color: var(--muted); line-height: 1.75; }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ─── Buttons ───────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 100px;
+      font-size: .95rem; font-weight: 600; cursor: pointer;
+      transition: all .25s cubic-bezier(.4,0,.2,1);
+      border: none; outline: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: #fff;
+      box-shadow: 0 0 40px rgba(124,58,237,.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 60px rgba(124,58,237,.6);
+    }
+    .btn-ghost {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2);
+    }
+
+    /* ─── Layout helpers ────────────────────────────────────────────── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 120px 0; }
+
+    /* ─── Noise texture overlay ─────────────────────────────────────── */
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      opacity: .6;
+    }
+
+    /* ─── NAV ───────────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 18px 0;
+      transition: background .3s, backdrop-filter .3s;
+    }
+    nav.scrolled {
+      background: rgba(7,7,15,.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-size: 1.5rem; font-weight: 800; letter-spacing: -.04em;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-logo span { color: var(--text); -webkit-text-fill-color: var(--text); }
+    .nav-links {
+      display: flex; align-items: center; gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: .9rem; color: var(--muted); font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta { display: flex; gap: 12px; align-items: center; }
+
+    /* ─── HERO ──────────────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh; display: flex; align-items: center;
+      position: relative; overflow: hidden; padding: 160px 0 100px;
+    }
+    .hero-glow {
+      position: absolute; border-radius: 50%; filter: blur(120px);
+      pointer-events: none; animation: pulse 6s ease-in-out infinite;
+    }
+    .hero-glow-1 {
+      width: 600px; height: 600px; top: -100px; left: -100px;
+      background: radial-gradient(circle, rgba(124,58,237,.35), transparent 70%);
+    }
+    .hero-glow-2 {
+      width: 500px; height: 500px; bottom: -50px; right: -80px;
+      background: radial-gradient(circle, rgba(236,72,153,.3), transparent 70%);
+      animation-delay: -3s;
+    }
+    .hero-glow-3 {
+      width: 400px; height: 400px; top: 40%; left: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,.2), transparent 70%);
+      animation-delay: -1.5s;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: .7; }
+    }
+    .hero-content {
+      position: relative; z-index: 1; max-width: 800px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(124,58,237,.15); border: 1px solid rgba(124,58,237,.3);
+      border-radius: 100px; padding: 8px 18px; margin-bottom: 32px;
+      font-size: .82rem; font-weight: 500; color: var(--violet);
+    }
+    .hero-badge-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--violet); animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; } 50% { opacity: .3; }
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem); color: var(--muted);
+      max-width: 560px; margin: 24px 0 40px;
+    }
+    .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-stats {
+      display: flex; gap: 48px; margin-top: 72px;
+      padding-top: 40px; border-top: 1px solid var(--border);
+    }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--text); }
+    .stat-label { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+
+    /* Floating score card ─────────────────────────────────────────── */
+    .hero-visual {
+      position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+      z-index: 1; pointer-events: none;
+    }
+    .score-card {
+      background: rgba(13,13,26,.8); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px;
+      width: 340px; backdrop-filter: blur(24px);
+      box-shadow: 0 32px 80px rgba(0,0,0,.6);
+      animation: float 5s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+    .score-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .score-title { font-size: .85rem; color: var(--muted); font-weight: 500; }
+    .score-badge-main {
+      font-size: 2.5rem; font-weight: 800;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .score-grade {
+      background: rgba(168,85,247,.2); border: 1px solid rgba(168,85,247,.3);
+      color: var(--violet); border-radius: 8px; padding: 4px 10px;
+      font-size: .8rem; font-weight: 700;
+    }
+    .score-dims { display: flex; flex-direction: column; gap: 10px; }
+    .dim {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .dim-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; flex-shrink: 0;
+    }
+    .dim-name { font-size: .78rem; color: var(--muted); width: 110px; flex-shrink: 0; }
+    .dim-bar-wrap { flex: 1; background: rgba(255,255,255,.06); border-radius: 100px; height: 6px; overflow: hidden; }
+    .dim-bar { height: 100%; border-radius: 100px; }
+    .dim-score { font-size: .78rem; color: var(--text); font-weight: 600; width: 28px; text-align: right; }
+
+    /* ─── SECTION: Problem ─────────────────────────────────────────── */
+    #problem { background: var(--bg2); }
+    .problem-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 64px;
+      align-items: center;
+    }
+    .problem-quote {
+      font-size: 1.4rem; font-weight: 600; color: var(--text);
+      line-height: 1.5; position: relative; padding-left: 24px;
+    }
+    .problem-quote::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px; border-radius: 2px;
+      background: linear-gradient(180deg, #7c3aed, #ec4899);
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+      margin-top: 32px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      transition: border-color .2s, transform .2s;
+    }
+    .stat-card:hover { border-color: rgba(168,85,247,.3); transform: translateY(-2px); }
+    .stat-card .num { font-size: 1.8rem; font-weight: 800; }
+    .stat-card .desc { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+
+    /* ─── SECTION: Features ────────────────────────────────────────── */
+    .section-header { text-align: center; margin-bottom: 72px; }
+    .section-header p { max-width: 560px; margin: 16px auto 0; font-size: 1.05rem; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 32px;
+      transition: all .3s cubic-bezier(.4,0,.2,1);
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 60%, rgba(124,58,237,.06));
+      pointer-events: none;
+    }
+    .feature-card:hover {
+      border-color: rgba(168,85,247,.35);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.4), 0 0 0 1px rgba(168,85,247,.15);
+    }
+    .feature-icon {
+      width: 52px; height: 52px; border-radius: 14px; margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+    .feature-card h3 { margin-bottom: 10px; }
+    .feature-card p { font-size: .9rem; }
+    .feature-tag {
+      display: inline-block; margin-top: 16px; padding: 4px 10px;
+      border-radius: 6px; font-size: .72rem; font-weight: 600;
+      letter-spacing: .05em; text-transform: uppercase;
+    }
+
+    /* ─── SECTION: Score Demo ──────────────────────────────────────── */
+    #demo { background: var(--bg2); }
+    .demo-container {
+      background: rgba(13,13,26,.6); border: 1px solid var(--border);
+      border-radius: 28px; overflow: hidden;
+      box-shadow: 0 40px 120px rgba(0,0,0,.7);
+    }
+    .demo-topbar {
+      background: rgba(255,255,255,.03); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; align-items: center; gap: 8px;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .demo-body {
+      display: grid; grid-template-columns: 1fr 380px;
+    }
+    .demo-canvas {
+      padding: 40px; display: flex; align-items: center; justify-content: center;
+      min-height: 480px; position: relative;
+      background: repeating-conic-gradient(rgba(255,255,255,.02) 0% 25%, transparent 0% 50%) 0 0 / 24px 24px;
+    }
+    .mock-design {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      border-radius: 16px; width: 320px; height: 200px;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 12px; padding: 24px; text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+      position: relative; overflow: hidden;
+    }
+    .mock-design::before {
+      content: ''; position: absolute; top: -40px; right: -40px;
+      width: 120px; height: 120px; background: rgba(168,85,247,.3);
+      border-radius: 50%; filter: blur(30px);
+    }
+    .mock-heading { font-size: 1.1rem; font-weight: 700; }
+    .mock-sub { font-size: .75rem; color: rgba(255,255,255,.6); }
+    .mock-btn-demo {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      border-radius: 100px; padding: 8px 20px; font-size: .75rem; font-weight: 600;
+    }
+    .demo-panel {
+      border-left: 1px solid var(--border); padding: 28px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .panel-score-big {
+      text-align: center; padding: 24px;
+      background: rgba(168,85,247,.06); border: 1px solid rgba(168,85,247,.15);
+      border-radius: 16px;
+    }
+    .panel-score-num {
+      font-size: 4rem; font-weight: 900; line-height: 1;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .panel-score-label { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+    .dim-row {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .dim-item {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .dim-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dim-label { font-size: .8rem; color: var(--muted); flex: 1; }
+    .dim-val { font-size: .8rem; font-weight: 700; }
+    .dim-bar-bg { height: 4px; background: rgba(255,255,255,.06); border-radius: 2px; overflow: hidden; }
+    .dim-bar-fill { height: 100%; border-radius: 2px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+    .panel-actions { display: flex; flex-direction: column; gap: 8px; }
+    .panel-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px; border-radius: 12px; font-size: .85rem; font-weight: 600;
+      cursor: pointer; transition: all .2s; border: none;
+    }
+    .panel-btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff;
+    }
+    .panel-btn-ghost {
+      background: rgba(255,255,255,.06); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .panel-btn:hover { opacity: .85; transform: translateY(-1px); }
+
+    /* ─── SECTION: Workflow ─────────────────────────────────────────── */
+    .workflow-steps {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 0;
+      position: relative; margin-top: 64px;
+    }
+    .workflow-steps::before {
+      content: ''; position: absolute; top: 30px; left: 12.5%; right: 12.5%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #7c3aed 20%, #ec4899 80%, transparent);
+      z-index: 0;
+    }
+    .workflow-step {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; padding: 0 16px; position: relative; z-index: 1;
+    }
+    .ws-circle {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: var(--bg2); border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin-bottom: 20px;
+      transition: all .3s; position: relative;
+    }
+    .ws-circle::after {
+      content: attr(data-step);
+      position: absolute; bottom: -4px; right: -4px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .65rem; font-weight: 800; color: #fff;
+    }
+    .workflow-step:hover .ws-circle {
+      border-color: var(--violet);
+      box-shadow: 0 0 30px rgba(168,85,247,.3);
+      transform: scale(1.08);
+    }
+    .ws-title { font-size: .95rem; font-weight: 600; margin-bottom: 8px; }
+    .ws-desc { font-size: .82rem; color: var(--muted); line-height: 1.5; }
+
+    /* ─── SECTION: Pricing ─────────────────────────────────────────── */
+    #pricing { background: var(--bg2); }
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 24px;
+      margin-top: 64px; align-items: start;
+    }
+    .pricing-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 36px;
+      transition: all .3s;
+    }
+    .pricing-card:hover { transform: translateY(-4px); }
+    .pricing-card.featured {
+      background: linear-gradient(160deg, rgba(124,58,237,.15), rgba(236,72,153,.08));
+      border-color: rgba(168,85,247,.4);
+      box-shadow: 0 0 80px rgba(124,58,237,.2);
+      position: relative; overflow: hidden;
+    }
+    .pricing-card.featured::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 2px; background: linear-gradient(90deg, #7c3aed, #ec4899);
+    }
+    .featured-badge {
+      display: inline-block; background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; padding: 4px 12px; border-radius: 100px;
+      margin-bottom: 16px;
+    }
+    .plan-name { font-size: 1rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+    .plan-price {
+      display: flex; align-items: baseline; gap: 4px; margin: 4px 0 20px;
+    }
+    .plan-price .amount { font-size: 3rem; font-weight: 900; color: var(--text); }
+    .plan-price .period { font-size: .9rem; color: var(--muted); }
+    .plan-price .free-label { font-size: 2rem; font-weight: 900; color: var(--text); }
+    .plan-divider { height: 1px; background: var(--border); margin: 24px 0; }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .plan-features li {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: .88rem; color: var(--muted);
+    }
+    .check { color: #22c55e; font-size: .9rem; flex-shrink: 0; margin-top: 1px; }
+    .pricing-card .btn { width: 100%; justify-content: center; margin-top: 28px; }
+
+    /* ─── SECTION: Roadmap ─────────────────────────────────────────── */
+    .roadmap-list {
+      display: flex; flex-direction: column; gap: 0;
+      max-width: 700px; margin: 64px auto 0; position: relative;
+    }
+    .roadmap-list::before {
+      content: ''; position: absolute; left: 23px; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(180deg, #7c3aed, #ec4899, rgba(236,72,153,.1));
+    }
+    .roadmap-item {
+      display: flex; gap: 24px; padding-bottom: 40px; position: relative;
+    }
+    .rm-dot {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 2px solid var(--border); background: var(--bg2);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 1rem; z-index: 1;
+      transition: all .3s;
+    }
+    .roadmap-item:hover .rm-dot {
+      border-color: var(--violet);
+      box-shadow: 0 0 20px rgba(168,85,247,.3);
+    }
+    .rm-content { padding-top: 8px; }
+    .rm-phase { font-size: .75rem; color: var(--violet); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
+    .rm-title { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+    .rm-desc { font-size: .85rem; color: var(--muted); }
+
+    /* ─── SECTION: Why Adobe ────────────────────────────────────────── */
+    .why-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 64px;
+    }
+    .why-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px; text-align: center;
+      transition: all .3s;
+    }
+    .why-card:hover { border-color: rgba(168,85,247,.3); transform: translateY(-3px); }
+    .why-icon {
+      width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 16px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    }
+    .why-card h3 { margin-bottom: 10px; }
+
+    /* ─── CTA Banner ────────────────────────────────────────────────── */
+    #cta {
+      text-align: center; padding: 120px 0;
+      background: radial-gradient(ellipse at center, rgba(124,58,237,.15) 0%, transparent 70%);
+    }
+    #cta h2 { max-width: 700px; margin: 0 auto 24px; }
+    #cta p { max-width: 480px; margin: 0 auto 40px; font-size: 1.05rem; }
+    .cta-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+    /* ─── Footer ────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border); padding: 48px 0;
+    }
+    .footer-inner {
+      display: flex; justify-content: space-between; align-items: center; gap: 24px;
+    }
+    .footer-copy { font-size: .85rem; color: var(--muted); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: .85rem; color: var(--muted); transition: color .2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ─── Animations ────────────────────────────────────────────────── */
+    .fade-up {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .fade-up-d1 { transition-delay: .1s; }
+    .fade-up-d2 { transition-delay: .2s; }
+    .fade-up-d3 { transition-delay: .3s; }
+    .fade-up-d4 { transition-delay: .4s; }
+    .fade-up-d5 { transition-delay: .5s; }
+    .fade-up-d6 { transition-delay: .6s; }
+
+    /* ─── Responsive ────────────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .features-grid { grid-template-columns: repeat(2,1fr); }
+      .hero-visual { display: none; }
+      .demo-body { grid-template-columns: 1fr; }
+      .demo-panel { border-left: none; border-top: 1px solid var(--border); }
+      .workflow-steps { grid-template-columns: repeat(2,1fr); gap: 32px; }
+      .workflow-steps::before { display: none; }
+      .pricing-grid { grid-template-columns: 1fr; max-width: 440px; margin-inline: auto; }
+      .why-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      section { padding: 80px 0; }
+      .problem-grid { grid-template-columns: 1fr; gap: 40px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .workflow-steps { grid-template-columns: 1fr; }
+      .why-grid { grid-template-columns: 1fr; }
+      .hero-stats { flex-wrap: wrap; gap: 24px; }
+      .nav-links { display: none; }
+      .footer-inner { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="container nav-inner">
+      <div class="nav-logo">creatiq<span>.</span></div>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a href="#pricing" class="btn btn-ghost" style="padding:10px 20px;font-size:.85rem;">See Plans</a>
+        <a href="#cta" class="btn btn-primary" style="padding:10px 20px;font-size:.85rem;">Get Early Access</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-glow hero-glow-1"></div>
+    <div class="hero-glow hero-glow-2"></div>
+    <div class="hero-glow hero-glow-3"></div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <div class="hero-badge-dot"></div>
+          Adobe Express Add-on &middot; Now in development
+        </div>
+        <h1>Your AI<br /><span class="gradient-text">Creative Director</span><br />inside Express</h1>
+        <p class="hero-sub">Creatiq analyzes your designs, scores them across 6 dimensions, auto-fixes issues, and generates variants — all without leaving Adobe Express.</p>
+        <div class="hero-cta">
+          <a href="#cta" class="btn btn-primary">
+            <span>Get Early Access</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="#demo" class="btn btn-ghost">See it in action</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="stat-num gradient-text">6</div>
+            <div class="stat-label">Scoring dimensions</div>
+          </div>
+          <div>
+            <div class="stat-num gradient-text">73%</div>
+            <div class="stat-label">Express users are non-designers</div>
+          </div>
+          <div>
+            <div class="stat-num gradient-text">3×</div>
+            <div class="stat-label">Higher engagement with good hierarchy</div>
+          </div>
+          <div>
+            <div class="stat-num gradient-text">&lt;10s</div>
+            <div class="stat-label">To generate 3 variants</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating score card -->
+    <div class="hero-visual">
+      <div class="score-card">
+        <div class="score-header">
+          <div>
+            <div class="score-title">Creative Score™</div>
+            <div class="score-badge-main">84</div>
+          </div>
+          <div class="score-grade">B+</div>
+        </div>
+        <div class="score-dims">
+          <div class="dim">
+            <div class="dim-icon" style="background:rgba(168,85,247,.15);">👁️</div>
+            <div class="dim-name">Visual Hierarchy</div>
+            <div class="dim-bar-wrap"><div class="dim-bar" style="width:90%;background:linear-gradient(90deg,#7c3aed,#a855f7);"></div></div>
+            <div class="dim-score">90</div>
+          </div>
+          <div class="dim">
+            <div class="dim-icon" style="background:rgba(59,130,246,.15);">🔤</div>
+            <div class="dim-name">Typography</div>
+            <div class="dim-bar-wrap"><div class="dim-bar" style="width:78%;background:linear-gradient(90deg,#3b82f6,#06b6d4);"></div></div>
+            <div class="dim-score">78</div>
+          </div>
+          <div class="dim">
+            <div class="dim-icon" style="background:rgba(236,72,153,.15);">🎨</div>
+            <div class="dim-name">Color Harmony</div>
+            <div class="dim-bar-wrap"><div class="dim-bar" style="width:85%;background:linear-gradient(90deg,#ec4899,#f97316);"></div></div>
+            <div class="dim-score">85</div>
+          </div>
+          <div class="dim">
+            <div class="dim-icon" style="background:rgba(34,197,94,.15);">⬜</div>
+            <div class="dim-name">Whitespace</div>
+            <div class="dim-bar-wrap"><div class="dim-bar" style="width:72%;background:linear-gradient(90deg,#22c55e,#06b6d4);"></div></div>
+            <div class="dim-score">72</div>
+          </div>
+          <div class="dim">
+            <div class="dim-icon" style="background:rgba(245,158,11,.15);">📝</div>
+            <div class="dim-name">Copy Clarity</div>
+            <div class="dim-bar-wrap"><div class="dim-bar" style="width:88%;background:linear-gradient(90deg,#f59e0b,#f97316);"></div></div>
+            <div class="dim-score">88</div>
+          </div>
+          <div class="dim">
+            <div class="dim-icon" style="background:rgba(236,72,153,.12);">📱</div>
+            <div class="dim-name">Platform Fit</div>
+            <div class="dim-bar-wrap"><div class="dim-bar" style="width:91%;background:linear-gradient(90deg,#a855f7,#ec4899);"></div></div>
+            <div class="dim-score">91</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem">
+    <div class="container">
+      <div class="problem-grid">
+        <div class="fade-up">
+          <div class="label" style="margin-bottom:24px;">The Problem</div>
+          <h2>Good design tools.<br />No design <span class="gradient-text">feedback.</span></h2>
+          <p class="problem-quote" style="margin:28px 0;">
+            "You post it. The engagement is flat. The flyer does not convert. And you have no idea why, because nothing in the tool told you anything was wrong."
+          </p>
+          <p>Visual communication has rules — hierarchy, contrast, typographic rhythm, color psychology. Professional designers internalize these over years. Non-designers in Express don't have that knowledge when they need it most: <em>while they're working.</em></p>
+        </div>
+        <div class="fade-up fade-up-d2">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="num gradient-text">91%</div>
+              <div class="desc">of consumers prefer visual content when making purchase decisions</div>
+            </div>
+            <div class="stat-card">
+              <div class="num gradient-text">3×</div>
+              <div class="desc">higher social engagement with proper visual hierarchy</div>
+            </div>
+            <div class="stat-card">
+              <div class="num gradient-text">73%</div>
+              <div class="desc">of Express users describe themselves as non-designers</div>
+            </div>
+            <div class="stat-card">
+              <div class="num gradient-text">73%</div>
+              <div class="desc">of marketing teams have no dedicated designer on staff</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="container">
+      <div class="section-header fade-up">
+        <div class="label" style="margin-bottom:20px;">Core Features</div>
+        <h2>Everything a creative director<br />would tell you — <span class="gradient-text">instantly.</span></h2>
+        <p>Six deeply integrated capabilities that work together as a single, seamless experience inside Adobe Express.</p>
+      </div>
+      <div class="features-grid">
+
+        <div class="feature-card fade-up fade-up-d1">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(124,58,237,.1));">🎯</div>
+          <h3>Creative Score Engine</h3>
+          <p>Analyzes your design and returns a score from 0–100 across six dimensions: visual hierarchy, typography, color harmony, whitespace, copy clarity, and platform fit. Each dimension has its own sub-score and plain-English explanation.</p>
+          <span class="feature-tag" style="background:rgba(168,85,247,.12);color:var(--violet);">Core · All Plans</span>
+        </div>
+
+        <div class="feature-card fade-up fade-up-d2">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(6,182,212,.1));">⚡</div>
+          <h3>One-Click Auto-Fix</h3>
+          <p>For every flagged issue, Creatiq offers a fix. Review suggestions or let Auto-Fix apply changes directly to your live canvas via the Express Document Sandbox API. Changes are instant and fully undoable.</p>
+          <span class="feature-tag" style="background:rgba(59,130,246,.12);color:#60a5fa;">Pro · Team Plans</span>
+        </div>
+
+        <div class="feature-card fade-up fade-up-d3">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(236,72,153,.2),rgba(249,115,22,.1));">✨</div>
+          <h3>Variant Generator</h3>
+          <p>One click generates 2–3 alternative versions targeting different visual tones — urgent, approachable, premium. Each variant is placed as a new page in your Express document. 30–60 minutes of manual work done in under 10 seconds.</p>
+          <span class="feature-tag" style="background:rgba(236,72,153,.12);color:#f472b6;">Pro · Team Plans</span>
+        </div>
+
+        <div class="feature-card fade-up fade-up-d1">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(6,182,212,.1));">🔄</div>
+          <h3>No-Code Workflow Builder</h3>
+          <p>Drag-and-drop panel to chain actions into repeatable sequences: analyze → auto-fix critical issues → generate 3 variants → export each as PNG optimized for a specific channel. Save and replay on any design, infinitely.</p>
+          <span class="feature-tag" style="background:rgba(34,197,94,.12);color:#4ade80;">Pro · Team Plans</span>
+        </div>
+
+        <div class="feature-card fade-up fade-up-d2">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(249,115,22,.1));">🏷️</div>
+          <h3>Brand Intelligence Layer</h3>
+          <p>Define brand profiles with tone of voice, approved messaging frameworks, and visual style rules. Creatiq factors these into every analysis, flagging brand-specific deviations — not just generic design issues.</p>
+          <span class="feature-tag" style="background:rgba(245,158,11,.12);color:#fbbf24;">Team Plan Only</span>
+        </div>
+
+        <div class="feature-card fade-up fade-up-d3">
+          <div class="feature-icon" style="background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(236,72,153,.1));">📊</div>
+          <h3>Team Analytics Dashboard</h3>
+          <p>Managers see aggregate Creative Score data across their team over time. Track which designers are improving, which content types consistently score low, and where training investment has the biggest impact on output quality.</p>
+          <span class="feature-tag" style="background:rgba(168,85,247,.12);color:var(--violet);">Team Plan Only</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section id="demo">
+    <div class="container">
+      <div class="section-header fade-up">
+        <div class="label" style="margin-bottom:20px;">Live Demo</div>
+        <h2>See your Creative Score<br /><span class="gradient-text">in real-time.</span></h2>
+        <p>Creatiq works directly inside the Adobe Express add-on panel. No external tools, no copying screenshots, no waiting.</p>
+      </div>
+      <div class="demo-container fade-up fade-up-d1">
+        <div class="demo-topbar">
+          <div class="dot" style="background:#ff5f57;"></div>
+          <div class="dot" style="background:#febc2e;"></div>
+          <div class="dot" style="background:#28c840;"></div>
+          <span style="margin-left:16px;font-size:.8rem;color:var(--muted);">Adobe Express — Social Post.express</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-canvas">
+            <div class="mock-design">
+              <div style="font-size:.65rem;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;">Summer Collection</div>
+              <div class="mock-heading">Elevate Your Style</div>
+              <div class="mock-sub">New arrivals every week. Shop now and get 20% off your first order.</div>
+              <div class="mock-btn-demo">Shop Now →</div>
+            </div>
+            <!-- Annotation overlays -->
+            <div style="position:absolute;top:calc(50% - 100px);left:calc(50% + 80px);background:rgba(245,158,11,.9);border-radius:8px;padding:6px 10px;font-size:.72rem;font-weight:600;color:#000;white-space:nowrap;">
+              ⚠ Whitespace: too tight
+            </div>
+            <div style="position:absolute;top:calc(50% + 70px);left:calc(50% - 220px);background:rgba(34,197,94,.9);border-radius:8px;padding:6px 10px;font-size:.72rem;font-weight:600;color:#000;white-space:nowrap;">
+              ✓ CTA hierarchy: strong
+            </div>
+          </div>
+          <div class="demo-panel">
+            <div class="panel-score-big">
+              <div class="panel-score-num" id="score-num">84</div>
+              <div class="panel-score-label">Creative Score™ · Good</div>
+            </div>
+            <div class="dim-row">
+              <div style="font-size:.78rem;font-weight:600;color:var(--text);margin-bottom:4px;">Dimension Breakdown</div>
+              <div class="dim-item" style="flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;width:100%;"><span class="dim-label" style="width:auto;">👁 Visual Hierarchy</span><span class="dim-val" style="color:#a855f7;">90</span></div>
+                <div class="dim-bar-bg" style="width:100%;"><div class="dim-bar-fill" style="width:90%;background:linear-gradient(90deg,#7c3aed,#a855f7);"></div></div>
+              </div>
+              <div class="dim-item" style="flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;width:100%;"><span class="dim-label" style="width:auto;">🔤 Typography</span><span class="dim-val" style="color:#60a5fa;">78</span></div>
+                <div class="dim-bar-bg" style="width:100%;"><div class="dim-bar-fill" style="width:78%;background:linear-gradient(90deg,#3b82f6,#06b6d4);"></div></div>
+              </div>
+              <div class="dim-item" style="flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;width:100%;"><span class="dim-label" style="width:auto;">🎨 Color Harmony</span><span class="dim-val" style="color:#f472b6;">85</span></div>
+                <div class="dim-bar-bg" style="width:100%;"><div class="dim-bar-fill" style="width:85%;background:linear-gradient(90deg,#ec4899,#f97316);"></div></div>
+              </div>
+              <div class="dim-item" style="flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;width:100%;"><span class="dim-label" style="width:auto;">⬜ Whitespace</span><span class="dim-val" style="color:#f59e0b;">72</span></div>
+                <div class="dim-bar-bg" style="width:100%;"><div class="dim-bar-fill" style="width:72%;background:linear-gradient(90deg,#f59e0b,#f97316);"></div></div>
+              </div>
+              <div class="dim-item" style="flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;width:100%;"><span class="dim-label" style="width:auto;">📝 Copy Clarity</span><span class="dim-val" style="color:#4ade80;">88</span></div>
+                <div class="dim-bar-bg" style="width:100%;"><div class="dim-bar-fill" style="width:88%;background:linear-gradient(90deg,#22c55e,#06b6d4);"></div></div>
+              </div>
+              <div class="dim-item" style="flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;width:100%;"><span class="dim-label" style="width:auto;">📱 Platform Fit</span><span class="dim-val" style="color:#c084fc;">91</span></div>
+                <div class="dim-bar-bg" style="width:100%;"><div class="dim-bar-fill" style="width:91%;background:linear-gradient(90deg,#a855f7,#ec4899);"></div></div>
+              </div>
+            </div>
+            <div class="panel-actions">
+              <button class="panel-btn panel-btn-primary" id="autofix-btn" onclick="animateAutoFix()">
+                ⚡ Auto-Fix Issues
+              </button>
+              <button class="panel-btn panel-btn-ghost" onclick="animateVariants()">
+                ✨ Generate Variants
+              </button>
+            </div>
+            <div id="fix-toast" style="display:none;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);border-radius:10px;padding:10px 14px;font-size:.8rem;color:#4ade80;">
+              ✓ 2 issues auto-fixed on canvas
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKFLOW -->
+  <section id="workflow">
+    <div class="container">
+      <div class="section-header fade-up">
+        <div class="label" style="margin-bottom:20px;">How It Works</div>
+        <h2>From design to polished<br /><span class="gradient-text">in 7 steps.</span></h2>
+        <p>Creatiq adds almost no friction to what you're already doing in Express. Build, analyze, fix, ship.</p>
+      </div>
+      <div class="workflow-steps fade-up fade-up-d1">
+        <div class="workflow-step">
+          <div class="ws-circle" data-step="1">🎨</div>
+          <div class="ws-title">Build or Open</div>
+          <div class="ws-desc">Start or open any design in Adobe Express as normal.</div>
+        </div>
+        <div class="workflow-step">
+          <div class="ws-circle" data-step="2">🔌</div>
+          <div class="ws-title">Open Creatiq</div>
+          <div class="ws-desc">Launch the Creatiq panel from the add-ons sidebar.</div>
+        </div>
+        <div class="workflow-step">
+          <div class="ws-circle" data-step="3">🔍</div>
+          <div class="ws-title">Analyze</div>
+          <div class="ws-desc">Click Analyze. Results return in seconds with your Creative Score.</div>
+        </div>
+        <div class="workflow-step">
+          <div class="ws-circle" data-step="4">📊</div>
+          <div class="ws-title">Review Score</div>
+          <div class="ws-desc">See all 6 dimension scores and specific improvement suggestions.</div>
+        </div>
+        <div class="workflow-step">
+          <div class="ws-circle" data-step="5">⚡</div>
+          <div class="ws-title">Fix Issues</div>
+          <div class="ws-desc">Apply suggestions manually or use Auto-Fix to update the canvas directly.</div>
+        </div>
+        <div class="workflow-step">
+          <div class="ws-circle" data-step="6">✨</div>
+          <div class="ws-title">Generate Variants</div>
+          <div class="ws-desc">Optionally create 2–3 tone variants as new pages in your document.</div>
+        </div>
+        <div class="workflow-step">
+          <div class="ws-circle" data-step="7">🤖</div>
+          <div class="ws-title">Automate</div>
+          <div class="ws-desc">Save the full sequence as a workflow preset and replay it on future designs.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="container">
+      <div class="section-header fade-up">
+        <div class="label" style="margin-bottom:20px;">Pricing</div>
+        <h2>Start free. Scale when<br />you're <span class="gradient-text">ready to automate.</span></h2>
+        <p>A generous free tier lets you experience real scoring before you decide. No surprises.</p>
+      </div>
+      <div class="pricing-grid">
+
+        <div class="pricing-card fade-up fade-up-d1">
+          <div class="plan-name">Free</div>
+          <div class="plan-price">
+            <span class="free-label">$0</span>
+            <span class="period">forever</span>
+          </div>
+          <p style="font-size:.88rem;">Experience the full depth of design scoring before committing to anything.</p>
+          <div class="plan-divider"></div>
+          <ul class="plan-features">
+            <li><span class="check">✓</span> 5 analyses per month</li>
+            <li><span class="check">✓</span> Full Creative Score across all 6 dimensions</li>
+            <li><span class="check">✓</span> Detailed dimension breakdowns</li>
+            <li><span class="check">✓</span> Manual fix suggestions</li>
+            <li style="opacity:.4;"><span class="check" style="color:var(--muted);">✕</span> Auto-Fix</li>
+            <li style="opacity:.4;"><span class="check" style="color:var(--muted);">✕</span> Variant Generator</li>
+            <li style="opacity:.4;"><span class="check" style="color:var(--muted);">✕</span> Workflow Builder</li>
+          </ul>
+          <a href="#cta" class="btn btn-ghost">Start Free</a>
+        </div>
+
+        <div class="pricing-card featured fade-up fade-up-d2">
+          <div class="featured-badge">Most Popular</div>
+          <div class="plan-name">Pro</div>
+          <div class="plan-price">
+            <span class="amount">$9</span>
+            <span class="period">/ month</span>
+          </div>
+          <p style="font-size:.88rem;">For freelancers and solopreneurs who want their content to look intentional and polished.</p>
+          <div class="plan-divider"></div>
+          <ul class="plan-features">
+            <li><span class="check">✓</span> Unlimited analyses</li>
+            <li><span class="check">✓</span> Full Creative Score across all 6 dimensions</li>
+            <li><span class="check">✓</span> One-Click Auto-Fix</li>
+            <li><span class="check">✓</span> Variant Generator (up to 3 per design)</li>
+            <li><span class="check">✓</span> Basic workflow automation</li>
+            <li><span class="check">✓</span> Priority processing</li>
+            <li style="opacity:.4;"><span class="check" style="color:var(--muted);">✕</span> Shared brand profiles</li>
+          </ul>
+          <a href="#cta" class="btn btn-primary">Get Pro Access</a>
+        </div>
+
+        <div class="pricing-card fade-up fade-up-d3">
+          <div class="plan-name">Team</div>
+          <div class="plan-price">
+            <span class="amount">$29</span>
+            <span class="period">/ workspace / mo</span>
+          </div>
+          <p style="font-size:.88rem;">For marketing teams and enterprises who need quality enforcement at scale with brand compliance.</p>
+          <div class="plan-divider"></div>
+          <ul class="plan-features">
+            <li><span class="check">✓</span> Everything in Pro</li>
+            <li><span class="check">✓</span> Shared brand profiles & tone guidelines</li>
+            <li><span class="check">✓</span> Team Analytics Dashboard</li>
+            <li><span class="check">✓</span> Average Creative Score tracking</li>
+            <li><span class="check">✓</span> Brand deviation flagging</li>
+            <li><span class="check">✓</span> Priority support</li>
+            <li><span class="check">✓</span> Advanced workflow automation</li>
+          </ul>
+          <a href="#cta" class="btn btn-ghost">Contact Sales</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY ADOBE EXPRESS -->
+  <section id="why">
+    <div class="container">
+      <div class="section-header fade-up">
+        <div class="label" style="margin-bottom:20px;">Why Adobe Express</div>
+        <h2>Built for exactly<br />the <span class="gradient-text">right platform.</span></h2>
+        <p>Creatiq isn't an afterthought on Express. It's designed from the ground up to fully exploit what Express makes possible.</p>
+      </div>
+      <div class="why-grid">
+        <div class="why-card fade-up fade-up-d1">
+          <div class="why-icon" style="background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(124,58,237,.1));">🎯</div>
+          <h3>The Right Users</h3>
+          <p>Express is built for non-designers — the exact people who need design intelligence most. Creatiq extends Express's core promise by telling users not just how to make something, but whether it works.</p>
+        </div>
+        <div class="why-card fade-up fade-up-d2">
+          <div class="why-icon" style="background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(6,182,212,.1));">🔧</div>
+          <h3>Full SDK Access</h3>
+          <p>The Document Sandbox API gives Creatiq direct canvas access that makes Auto-Fix and Variant generation technically possible. Most design tools don't expose this. Express does, and Creatiq uses it fully.</p>
+        </div>
+        <div class="why-card fade-up fade-up-d3">
+          <div class="why-icon" style="background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(6,182,212,.1));">🚀</div>
+          <h3>Strategic Alignment</h3>
+          <p>Adobe's direction with GenStudio, AEM, and enterprise brand compliance points directly at the same users and problems Creatiq addresses. Building in the Express ecosystem means building in the direction Adobe is already heading.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap" style="background:var(--bg2);">
+    <div class="container">
+      <div class="section-header fade-up">
+        <div class="label" style="margin-bottom:20px;">Roadmap</div>
+        <h2>Built in <span class="gradient-text">6 weeks.</span><br />Growing from there.</h2>
+        <p>A focused, aggressive build plan. Phase 1 to marketplace review in 6 weeks. Channel-specific profiles and enterprise API access coming shortly after.</p>
+      </div>
+      <div class="roadmap-list fade-up fade-up-d1">
+        <div class="roadmap-item">
+          <div class="rm-dot">🎯</div>
+          <div class="rm-content">
+            <div class="rm-phase">Phase 1 · Weeks 1–3</div>
+            <div class="rm-title">Core Scoring Engine</div>
+            <div class="rm-desc">Creative Score Engine live. Analysis returns full 6-dimension breakdown with plain-English explanations. Basic panel UI complete.</div>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div class="rm-dot">⚡</div>
+          <div class="rm-content">
+            <div class="rm-phase">Phase 2 · Weeks 4–5</div>
+            <div class="rm-title">Auto-Fix & Variant Generator</div>
+            <div class="rm-desc">Canvas integration via Document Sandbox API. Auto-Fix applies changes live. Variant Generator creates tonal alternatives as new pages.</div>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div class="rm-dot">🔄</div>
+          <div class="rm-content">
+            <div class="rm-phase">Phase 3 · Week 6</div>
+            <div class="rm-title">Workflow Builder MVP & Marketplace Launch</div>
+            <div class="rm-desc">No-Code Workflow Builder goes live. Free and Pro tiers active. Submitted to Adobe for marketplace review.</div>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div class="rm-dot">🏢</div>
+          <div class="rm-content">
+            <div class="rm-phase">Phase 4 · Month 3–4</div>
+            <div class="rm-title">Team Tier Launch</div>
+            <div class="rm-desc">Brand Intelligence Layer, team analytics dashboard, shared brand profiles, and brand deviation flagging.</div>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div class="rm-dot">🌐</div>
+          <div class="rm-content">
+            <div class="rm-phase">Phase 5 · Month 5+</div>
+            <div class="rm-title">Enterprise & Channel Intelligence</div>
+            <div class="rm-desc">Channel-specific scoring for TikTok, LinkedIn, Instagram. Multi-page batch analysis. API access for enterprise customers.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <div class="container">
+      <div class="fade-up">
+        <div class="label" style="margin:0 auto 24px;display:block;width:fit-content;">Early Access</div>
+        <h2>The gap between <em>creating</em><br />and <span class="gradient-text">communicating well</span><br />ends here.</h2>
+        <p>Creatiq is in active development. Join the waitlist to get early access, beta pricing, and direct input into what gets built next.</p>
+        <div class="cta-btns">
+          <a href="mailto:hafiz@creatiq.app" class="btn btn-primary" style="font-size:1rem;padding:16px 36px;">
+            Join the Waitlist
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="mailto:hafiz@creatiq.app" class="btn btn-ghost" style="font-size:1rem;padding:16px 36px;">Contact Founder</a>
+        </div>
+        <div style="margin-top:48px;display:inline-flex;align-items:center;gap:12px;padding:16px 24px;background:var(--surface);border:1px solid var(--border);border-radius:14px;">
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;">MH</div>
+          <div style="text-align:left;">
+            <div style="font-size:.9rem;font-weight:600;">Mohammed Hafiz</div>
+            <div style="font-size:.78rem;color:var(--muted);">Founder · Bengaluru, India · Adobe Fund for Design</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="nav-logo" style="margin-bottom:8px;">creatiq<span style="background:none;-webkit-text-fill-color:var(--text);color:var(--text);">.</span></div>
+        <div class="footer-copy">AI Design Intelligence for Adobe Express.<br />© 2026 Creatiq. All rights reserved.</div>
+      </div>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="mailto:hafiz@creatiq.app">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll nav
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Intersection observer for fade-up
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+
+    // Demo button interactions
+    function animateAutoFix() {
+      const btn = document.getElementById('autofix-btn');
+      const toast = document.getElementById('fix-toast');
+      const scoreEl = document.getElementById('score-num');
+      btn.textContent = '⚡ Applying fixes…';
+      btn.style.opacity = '.7';
+      setTimeout(() => {
+        btn.textContent = '✓ Fixes Applied!';
+        btn.style.opacity = '1';
+        toast.style.display = 'block';
+        // Animate score bump
+        let score = 84;
+        const target = 91;
+        const interval = setInterval(() => {
+          score++;
+          scoreEl.textContent = score;
+          if (score >= target) clearInterval(interval);
+        }, 60);
+        setTimeout(() => {
+          btn.textContent = '⚡ Auto-Fix Issues';
+          toast.style.display = 'none';
+          score = 84; scoreEl.textContent = 84;
+        }, 3500);
+      }, 1200);
+    }
+
+    function animateVariants() {
+      const btns = document.querySelectorAll('.panel-btn-ghost');
+      const btn = btns[btns.length > 1 ? 1 : 0];
+      btn.textContent = '✨ Generating variants…';
+      btn.style.opacity = '.7';
+      setTimeout(() => {
+        btn.textContent = '✓ 3 Variants Created!';
+        btn.style.opacity = '1';
+        setTimeout(() => { btn.textContent = '✨ Generate Variants'; }, 2500);
+      }, 1400);
+    }
+
+    // Animated bar widths on scroll into view
+    const scoreSection = document.querySelector('#demo');
+    const barFills = scoreSection ? scoreSection.querySelectorAll('.dim-bar-fill') : [];
+    const widths = ['90%','78%','85%','72%','88%','91%'];
+    const scoreIo = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          barFills.forEach((bar, i) => {
+            bar.style.width = '0%';
+            setTimeout(() => { bar.style.width = widths[i]; }, 200 + i * 80);
+          });
+          scoreIo.disconnect();
+        }
+      });
+    }, { threshold: 0.3 });
+    if (scoreSection) scoreIo.observe(scoreSection);
+  </script>
+
+</body>
+</html>
